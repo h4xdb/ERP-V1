@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Receipt - Masjid ERP System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-edit me-2"></i>Edit Receipt #{{ receipt.receipt_number }}</h1>
+    <a href="{{ url_for('main.receipt_form', book_id=receipt.book_id) }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to {{ receipt.receipt_book.book_name }}
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Edit Receipt Details</h5>
+                <small class="text-muted">Book: {{ receipt.receipt_book.book_name }} ({{ receipt.receipt_book.book_number }})</small>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="receipt_number" class="form-label">Receipt Number *</label>
+                        <input type="number" class="form-control" id="receipt_number" name="receipt_number" 
+                               value="{{ receipt.receipt_number }}" 
+                               min="{{ receipt.receipt_book.starting_number }}" 
+                               max="{{ receipt.receipt_book.ending_number }}" required>
+                        <div class="form-text">Range: {{ receipt.receipt_book.starting_number }} - {{ receipt.receipt_book.ending_number }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" class="form-control" id="amount" name="amount" 
+                                   value="{{ receipt.amount }}" step="0.01" min="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">Income Category *</label>
+                        <select class="form-select" id="category_id" name="category_id" required>
+                            <option value="">Select Category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if category.id == receipt.category_id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Date *</label>
+                        <input type="date" class="form-control" id="date" name="date" 
+                               value="{{ receipt.date.strftime('%Y-%m-%d') }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ receipt.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Update Receipt
+                        </button>
+                        <a href="{{ url_for('main.receipt_form', book_id=receipt.book_id) }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
